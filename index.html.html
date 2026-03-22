@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadraam DPO Start App</title>
+  <meta name="description" content="DPO startapp voor Quadraam: theorie, toets, casussen, score en certificaat." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --brand: #f58220;
+      --brand-dark: #d96a08;
+      --brand-soft: #fff2e5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --bg: #f7f8fa;
+      --ok: #0f9d58;
+      --bad: #c62828;
+      --card: #ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--brand), #ff9d47);
+      color: white;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .wrap {
+      width: min(1100px, calc(100% - 24px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .logo-box {
+      width: 110px;
+      height: 110px;
+      background: rgba(255,255,255,0.18);
+      border: 2px dashed rgba(255,255,255,0.65);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      padding: 10px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 0 0 10px; }
+
+    .subtitle {
+      max-width: 760px;
+      opacity: 0.96;
+      font-size: 16px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.18);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 22px 0 48px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border: 1px solid #f1f1f1;
+    }
+
+    .sticky { position: sticky; top: 16px; }
+
+    .section-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+    }
+
+    .status strong { display: block; margin-bottom: 6px; }
+
+    .progress {
+      margin-top: 10px;
+      width: 100%;
+      height: 10px;
+      background: #eceff3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand), var(--brand-dark));
+      transition: width 0.3s ease;
+    }
+
+    .content h2 { font-size: 28px; }
+    .content h3 { font-size: 20px; margin-top: 18px; }
+
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .alert {
+      background: var(--brand-soft);
+      border: 1px solid #ffd4ad;
+      border-left: 5px solid var(--brand);
+      padding: 14px;
+      border-radius: 14px;
+      margin: 16px 0;
+    }
+
+    .cta-row, .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button.primary, button.secondary, .linklike {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: white;
+    }
+
+    button.primary:hover { background: var(--brand-dark); }
+
+    button.secondary, .linklike {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .hidden { display: none !important; }
+
+    .theory-check {
+      margin-top: 18px;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .theory-check label,
+    .form-row label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+      background: white;
+    }
+
+    .question-card,
+    .case-card,
+    .result-card {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .option {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .option:hover { background: #f9fafb; }
+    .option input { margin-right: 10px; }
+
+    .right { color: var(--ok); font-weight: 700; }
+    .wrong { color: var(--bad); font-weight: 700; }
+
+    .score-big {
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      line-height: 1;
+      margin: 8px 0 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .badge.ok { background: #e8f7ee; color: var(--ok); }
+    .badge.bad { background: #fdecec; color: var(--bad); }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 18px 0;
+    }
+
+    .certificate-preview {
+      margin-top: 18px;
+      border-radius: 20px;
+      padding: 24px;
+      background: linear-gradient(180deg, #fff, #fff8f1);
+      border: 3px solid #f3b06f;
+      box-shadow: inset 0 0 0 8px rgba(245,130,32,0.08);
+    }
+
+    .certificate-preview h3 { font-size: 30px; }
+
+    .cert-line {
+      margin-top: 14px;
+      font-size: 17px;
+    }
+
+    .footnote {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .locked {
+      opacity: 0.6;
+      pointer-events: none;
+      filter: grayscale(0.15);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid, .hero, .mini-grid { grid-template-columns: 1fr; }
+      .sticky { position: static; }
+      .logo-box { width: 100%; height: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap hero">
+      <div class="logo-box">Plaats hier<br>Quadraam-logo</div>
+      <div>
+        <h1>Quadraam DPO Start App</h1>
+        <p class="subtitle">Voor beginnende decentrale privacy officers binnen Quadraam. Leer eerst de basis. Maak daarna de toets en de casussen. Behaal minimaal 80% en download je certificaat als PDF.</p>
+        <div class="pill-row">
+          <div class="pill">Alleen voor Quadraam</div>
+          <div class="pill">Theorie + toets + casussen</div>
+          <div class="pill">PDF-uitslag en certificaat</div>
+          <div class="pill">Klaar voor GitHub Pages</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap grid">
+      <aside class="card sticky">
+        <h2>Route</h2>
+        <p class="small">Werk van boven naar beneden. Eerst theorie. Daarna toets. Daarna casussen.</p>
+
+        <div class="form-row" style="margin-top:14px;">
+          <label for="userName">Jouw naam</label>
+          <input id="userName" type="text" placeholder="Bijvoorbeeld: René de Wolf">
+        </div>
+
+        <div class="form-row" style="margin-top:12px;">
+          <label for="schoolName">Jouw school</label>
+          <input id="schoolName" type="text" placeholder="Bijvoorbeeld: Symbion Praktijkonderwijs">
+        </div>
+
+        <div class="section-list" id="navList"></div>
+
+        <div class="status">
+          <strong>Voortgang</strong>
+          <div id="progressText">0 van 8 onderdelen afgerond</div>
+          <div class="progress"><div id="progressBar"></div></div>
+        </div>
+
+        <div class="status">
+          <strong>Beoordeling</strong>
+          <div class="small">Toets telt voor 20 punten. Casussen tellen voor 5 punten. Je hebt 20 van de 25 punten nodig voor een certificaat.</div>
+        </div>
+      </aside>
+
+      <section class="card content">
+        <div id="screen"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const sections = [
+      {
+        id: 'intro',
+        title: '1. Start en rol',
+        type: 'theory',
+        question: {
+          prompt: 'Welke omschrijving past het best bij de rol van een DPOér?',
+          options: [
+            'De DPOér neemt alle privacybesluiten alleen en voert alles zelf uit.',
+            'De DPOér is vooral adviseur, signaleert risico\'s en volgt de afgesproken processen.',
+            'De DPOér is de systeembeheerder van alle schoolsoftware.',
+            'De DPOér mag zonder overleg nieuwe leveranciers goedkeuren.'
+          ],
+          correct: 1
+        },
+        html: `
+          <h2>Start en rol van de DPOér</h2>
+          <p>Een DPOér binnen Quadraam helpt de school om privacy in de praktijk werkbaar en veilig te houden. Je bent geen politieagent en ook niet de persoon die alles zelf uitvoert. Je hebt vooral een signalerende, adviserende en verbindende rol.</p>
+
+          <h3>Wat doe je wel?</h3>
+          <ul>
+            <li>Je kent de basis van privacy en AVG.</li>
+            <li>Je helpt collega\'s om risico\'s te herkennen.</li>
+            <li>Je wijst op de juiste route bij datalekken, DPIA\'s en leveranciersvragen.</li>
+            <li>Je volgt beleid en betrekt de juiste mensen, zoals FG, ICT, inkoop of leidinggevende.</li>
+            <li>Je helpt privacygedrag op school sterker te maken.</li>
+          </ul>
+
+          <h3>Wat doe je niet?</h3>
+          <ul>
+            <li>Je bent niet de ICT-beheerder.</li>
+            <li>Je bent niet de security officer.</li>
+            <li>Je keurt niet zomaar alles zelfstandig goed.</li>
+            <li>Je neemt risico\'s niet persoonlijk over van de school of van collega\'s.</li>
+          </ul>
+
+          <div class="alert">
+            <strong>Belangrijk:</strong> volg altijd het beleid en de processen van Quadraam. Jouw rol is gekoppeld aan de route die binnen de organisatie is afgesproken.
+          </div>
+        `
+      },
+      {
+        id: 'avg',
+        title: '2. AVG-basis',
+        type: 'theory',
+        question: {
+          prompt: 'Wat is een persoonsgegeven?',
+          options: [
+            'Alleen een BSN-nummer of paspoortnummer.',
+            'Alleen medische informatie.',
+            'Alle gegevens waarmee je een persoon direct of indirect kunt herkennen.',
+            'Alleen cijfers en toetsresultaten.'
+          ],
+          correct: 2
+        },
+        html: `
+          <h2>AVG-basis</h2>
+          <p>Persoonsgegevens zijn alle gegevens waarmee je iemand direct of indirect kunt herkennen. Denk aan naam, leerlingnummer, e-mailadres, absentie, foto, IP-adres, camerabeeld of notities over begeleiding.</p>
+
+          <h3>Bijzondere persoonsgegevens</h3>
+          <p>Dit zijn extra gevoelige gegevens, zoals medische gegevens. Deze verwerk je niet zomaar. Daarvoor gelden strengere regels.</p>
+
+          <h3>Drie kernrollen</h3>
+          <ul>
+            <li><strong>Verwerkingsverantwoordelijke:</strong> bepaalt doel en middelen van de verwerking.</li>
+            <li><strong>Verwerker:</strong> verwerkt gegevens in opdracht van de verwerkingsverantwoordelijke.</li>
+            <li><strong>Betrokkene:</strong> de persoon van wie de gegevens worden verwerkt.</li>
+          </ul>
+
+          <h3>De 6 grondslagen</h3>
+          <ol>
+            <li>Wettelijke plicht</li>
+            <li>Overeenkomst</li>
+            <li>Toestemming</li>
+            <li>Vitaal belang</li>
+            <li>Publieke taak of algemeen belang</li>
+            <li>Gerechtvaardigd belang</li>
+          </ol>
+
+          <h3>Privacyrechten</h3>
+          <ul>
+            <li>Inzage</li>
+            <li>Correctie</li>
+            <li>Verwijderen</li>
+            <li>Bezwaar</li>
+            <li>Beperking</li>
+            <li>Overdraagbaarheid</li>
+          </ul>
+        `
+      },
+      {
+        id: 'checks',
+        title: '3. Snelle praktijkchecks',
+        type: 'theory',
+        question: {
+          prompt: 'Welke check past bij goed privacygedrag op school?',
+          options: [
+            'Een open laptop laten staan als je maar 1 minuut weg bent.',
+            'Een leerlinglijst op de printer laten liggen zodat collega\'s die zien.',
+            'Wachtwoorden op een sticky note onder het toetsenbord bewaren.',
+            'Je scherm vergrendelen en documenten opruimen als je wegloopt.'
+          ],
+          correct: 3
+        },
+        html: `
+          <h2>Snelle praktijkchecks</h2>
+          <p>Veel privacyproblemen ontstaan niet door grote hacks, maar door gewone fouten in het dagelijkse werk. Daarom is een snelle check op school heel waardevol.</p>
+
+          <h3>Wat check je in 5 minuten?</h3>
+          <ul>
+            <li>Zijn schermen vergrendeld als iemand wegloopt?</li>
+            <li>Liggen er geen papieren met persoonsgegevens op de printer?</li>
+            <li>Zijn er geen sticky notes met wachtwoorden zichtbaar?</li>
+            <li>Liggen dossiers niet open op een bureau?</li>
+            <li>Liggen USB-sticks niet onbeheerd rond?</li>
+          </ul>
+
+          <h3>Routines die werken</h3>
+          <ul>
+            <li>Clean desk</li>
+            <li>Windows-toets + L om je scherm direct te vergrendelen</li>
+            <li>E-mailadres dubbelchecken voor je verstuurt</li>
+            <li>Geen gevoelige info delen via een appje</li>
+          </ul>
+        `
+      },
+      {
+        id: 'awareness',
+        title: '4. Awareness',
+        type: 'theory',
+        question: {
+          prompt: 'Wat werkt het best bij awareness op school?',
+          options: [
+            'Eén keer per jaar een lang verhaal geven en daarna niets meer doen.',
+            'Collega\'s alleen aanspreken als er al schade is ontstaan.',
+            'Regelmatig korte, herkenbare voorbeelden gebruiken en routines oefenen.',
+            'Meteen met juridische vaktaal beginnen zodat iedereen de ernst voelt.'
+          ],
+          correct: 2
+        },
+        html: `
+          <h2>Awareness: van weten naar doen</h2>
+          <p>Awareness gaat niet alleen over kennis. Het gaat over gedrag. Mensen moeten in het werk meteen herkennen wat slim, veilig en netjes is.</p>
+
+          <h3>Wat werkt goed?</h3>
+          <ul>
+            <li>Korte herhaling werkt beter dan één lange sessie.</li>
+            <li>Gebruik voorbeelden uit de schoolpraktijk.</li>
+            <li>Spreek elkaar aan zonder schuldgevoel of schaamte te maken.</li>
+            <li>Maak veilig gedrag simpel en gewoon.</li>
+          </ul>
+
+          <div class="alert">
+            <strong>Praktisch uitgangspunt:</strong> beter 5 korte momenten met duidelijke voorbeelden dan 1 lange uitleg die niemand onthoudt.
+          </div>
+        `
+      },
+      {
+        id: 'dpia',
+        title: '5. Pre-DPIA of DPIA',
+        type: 'theory',
+        question: {
+          prompt: 'Wanneer moet je als DPOér extra alert zijn op een Pre-DPIA of DPIA?',
+          options: [
+            'Bij nieuwe verwerking met mogelijk hoog privacyrisico, zoals camera\'s, AI of koppelingen van veel gegevens.',
+            'Alleen als een collega dat toevallig vraagt.',
+            'Alleen bij papieren dossiers.',
+            'Nooit, want dat is alleen iets voor ICT.'
+          ],
+          correct: 0
+        },
+        html: `
+          <h2>Pre-DPIA of DPIA</h2>
+          <p>Je moet alert zijn wanneer de school iets nieuws wil invoeren waarbij persoonsgegevens worden verwerkt. Vooral bij gevoelige gegevens, grote aantallen, monitoring, koppelingen of nieuwe technologie.</p>
+
+          <h3>Voorbeelden waarbij je scherp moet zijn</h3>
+          <ul>
+            <li>AI-tools voor leerlingen of medewerkers</li>
+            <li>Cameratoezicht</li>
+            <li>Nieuwe leerlingvolgsystemen</li>
+            <li>Apps waarin school, stagebedrijf en leerling samen gegevens delen</li>
+          </ul>
+
+          <h3>Vuistregel</h3>
+          <p>Twijfel je? Trek aan de rem en stel vragen. Laat eerst duidelijk worden wat wordt verwerkt, waarom dit nodig is, hoe gevoelig de gegevens zijn, wie toegang heeft en wat vooraf geregeld moet zijn.</p>
+        `
+      },
+      {
+        id: 'datalek',
+        title: '6. Datalekken en meldroute',
+        type: 'theory',
+        question: {
+          prompt: 'Wat is binnen Quadraam de juiste eerste route bij een mogelijk datalek?',
+          options: [
+            'Niets doen totdat iemand ernaar vraagt.',
+            'Zelf eerst 72 uur wachten.',
+            'Eerst posten in de personeelsappgroep.',
+            'Direct melden via AFAS via de tegel “lek melden” en zo nodig contact met FG.'
+          ],
+          correct: 3
+        },
+        html: `
+          <h2>Datalekken en meldroute</h2>
+          <p>Een datalek is een inbreuk op de beveiliging waarbij persoonsgegevens verloren gaan, onbedoeld veranderen, zichtbaar worden voor onbevoegden of bij de verkeerde persoon terechtkomen. Dat kan door een hack, maar meestal ontstaat het door menselijk handelen.</p>
+
+          <h3>Voorbeelden van een datalek</h3>
+          <ul>
+            <li>Een mail met persoonsgegevens gaat naar de verkeerde ontvanger</li>
+            <li>Een USB-stick met leerlinggegevens raakt kwijt</li>
+            <li>Een document ligt open en is in te zien door onbevoegden</li>
+            <li>Een laptop of tas met gegevens wordt gestolen</li>
+          </ul>
+
+          <h3>Meldroute binnen Quadraam</h3>
+          <ol>
+            <li>Signaleer je een mogelijk lek, handel direct.</li>
+            <li>Beperk waar mogelijk de schade.</li>
+            <li>Meld het via <strong>AFAS</strong>.</li>
+            <li>Kies de tegel <strong>“lek melden”</strong>.</li>
+            <li>Beschrijf wat er is gebeurd en welke actie je al hebt ondernomen.</li>
+            <li>Neem zo nodig ook contact op met de FG.</li>
+          </ol>
+
+          <div class="alert">
+            <strong>Belangrijk:</strong> voor meldplichtige datalekken geldt de 72-uursregel richting de AP. Daarom moet intern melden snel gebeuren.
+          </div>
+        `
+      },
+      {
+        id: 'vendors',
+        title: '7. Leveranciers en verwerkers',
+        type: 'theory',
+        question: {
+          prompt: 'Waarom is een verwerkersovereenkomst belangrijk?',
+          options: [
+            'Alleen om de prijs van software vast te leggen.',
+            'Omdat de AVG vraagt om afspraken over verwerking, beveiliging, geheimhouding en verantwoordelijkheden.',
+            'Alleen zodat de leverancier reclame mag sturen.',
+            'Omdat elke leverancier automatisch eigenaar wordt van de gegevens.'
+          ],
+          correct: 1
+        },
+        html: `
+          <h2>Leveranciers en verwerkers</h2>
+          <p>Een leverancier is niet automatisch een verwerker. Een partij is een verwerker als deze persoonsgegevens verwerkt in opdracht van de school en niet zelf het doel bepaalt.</p>
+
+          <h3>Waarom een verwerkersovereenkomst?</h3>
+          <ul>
+            <li>Omdat de AVG dit verplicht</li>
+            <li>Omdat je vastlegt wie waarvoor verantwoordelijk is</li>
+            <li>Omdat je afspraken maakt over beveiliging en geheimhouding</li>
+            <li>Omdat je wilt weten hoe lang gegevens worden verwerkt</li>
+            <li>Omdat afspraken over subverwerkers en datalekken nodig zijn</li>
+          </ul>
+
+          <h3>Wat moet je altijd scherp hebben?</h3>
+          <ul>
+            <li>Welke gegevens gaan erin?</li>
+            <li>Voor welk doel is dat nodig?</li>
+            <li>Hoe lang blijven de gegevens bewaard?</li>
+            <li>Wie kan erbij?</li>
+            <li>Is vooraf een Pre-DPIA of DPIA nodig?</li>
+          </ul>
+        `
+      },
+      {
+        id: 'quiz',
+        title: '8. Toets en casussen',
+        type: 'exam'
+      }
+    ];
+
+        const quizQuestions = [
+      {
+        prompt: 'Welke formulering beschrijft de positie van een DPOér binnen een schoolorganisatie het meest zuiver?',
+        options: ['De DPOér is eindverantwoordelijk voor alle AVG-besluiten', 'De DPOér geeft gevraagd en ongevraagd advies, signaleert risico’s en bewaakt dat de juiste route wordt gevolgd', 'De DPOér vervangt de FG bij alle formele meldingen', 'De DPOér bepaalt zelfstandig welke applicaties worden ingekocht'],
+        correct: 1,
+        explanation: 'De DPOér ondersteunt, signaleert en adviseert, maar is niet de formele eindverantwoordelijke of eigenaar van alle besluiten.'
+      },
+      {
+        prompt: 'Een school wil een nieuwe app invoeren voor gedragssignalering. Welke vraag is inhoudelijk het sterkst als eerste privacyvraag?',
+        options: ['Is de app modern en gebruiksvriendelijk?', 'Hoeveel kost de licentie per leerling?', 'Welke leverancier gebruiken andere scholen?', 'Welk doel dient de verwerking, welke persoonsgegevens zijn daarvoor noodzakelijk en is dat doel ook op een minder ingrijpende manier te bereiken?'],
+        correct: 3,
+        explanation: 'Doelbinding, noodzakelijkheid en proportionaliteit vormen de kern van een goede eerste toets.'
+      },
+      {
+        prompt: 'Welke situatie vraagt het duidelijkst om extra alertheid omdat mogelijk bijzondere persoonsgegevens worden verwerkt?',
+        options: ['Een absentielijst met voornaam en klas', 'Een roosterwijziging zonder naamgegevens', 'Een notitie over medische ondersteuning van een leerling', 'Een overzicht van uitgeleende Chromebooks'],
+        correct: 2,
+        explanation: 'Gegevens over gezondheid vallen onder bijzondere persoonsgegevens en vragen extra zorgvuldigheid.'
+      },
+      {
+        prompt: 'Wat is het beste onderscheid tussen een gewoon privacyvraagstuk en een mogelijk datalek?',
+        options: ['Een datalek gaat altijd over hacking van buitenaf', 'Een privacyvraagstuk gaat over regels; een datalek alleen over techniek', 'Een datalek is iedere situatie waarin persoonsgegevens verloren raken of onrechtmatig worden ingezien, gedeeld of toegankelijk worden', 'Er is pas een datalek als de media erover berichten'],
+        correct: 2,
+        explanation: 'Een datalek is breder dan cyberaanvallen en kan ook ontstaan door menselijke fouten of onzorgvuldigheid.'
+      },
+      {
+        prompt: 'Waarom is “awareness” binnen een schoolcontext meer dan alleen het delen van een protocol?',
+        options: ['Omdat awareness gedrag, routines en aanspreekcultuur beïnvloedt', 'Omdat protocollen juridisch waardeloos zijn', 'Omdat alleen posters voldoende effect hebben', 'Omdat medewerkers regels vanzelf goed toepassen zonder oefening'],
+        correct: 0,
+        explanation: 'Awareness gaat over herkenning, gedrag en herhaling in de dagelijkse praktijk.'
+      },
+      {
+        prompt: 'Welke uitspraak over grondslagen onder de AVG is het meest correct in een schoolcontext?',
+        options: ['Toestemming is altijd de veiligste en dus standaard grondslag', 'De school kiest vrij welke grondslag het beste uitkomt', 'Per verwerkingsdoel moet een passende grondslag worden vastgesteld en onderbouwd', 'Zodra gegevens digitaal staan, is geen grondslag meer nodig'],
+        correct: 2,
+        explanation: 'De grondslag moet passen bij het doel en de context van de verwerking.'
+      },
+      {
+        prompt: 'Een leverancier zegt: “Wij zijn ISO-gecertificeerd, dus een verwerkersovereenkomst is niet nodig.” Wat is het beste antwoord?',
+        options: ['Dat klopt, certificering vervangt de overeenkomst', 'Nee, certificering kan helpen, maar vervangt de verplichte afspraken over verwerking, beveiliging, geheimhouding en verantwoordelijkheden niet', 'Alleen bij cloudsoftware is een overeenkomst nodig', 'Een overeenkomst is alleen nodig als ouders bezwaar maken'],
+        correct: 1,
+        explanation: 'Een certificaat kan nuttig zijn, maar neemt de verplichting tot contractuele AVG-afspraken niet weg.'
+      },
+      {
+        prompt: 'Welke combinatie van beginselen wordt het sterkst geraakt als een school méér gegevens vraagt dan nodig is voor een eenvoudig aanmeldformulier?',
+        options: ['Doelbinding en dataminimalisatie', 'Integriteit en vertrouwelijkheid', 'Juistheid en opslagbeperking', 'Transparantie en overdraagbaarheid'],
+        correct: 0,
+        explanation: 'Onnodig veel gegevens uitvragen raakt vooral doelbinding en dataminimalisatie.'
+      },
+      {
+        prompt: 'Wat is in de praktijk het sterkste signaal dat een Pre-DPIA of DPIA in beeld kan komen?',
+        options: ['Er wordt een bestaande printer vervangen', 'Er komt een verwerking met structurele monitoring, gevoelige gegevens of grootschalige koppelingen', 'De school wil een nieuw lettertype in de huisstijl', 'Een docent wil een andere bureaustoel'],
+        correct: 1,
+        explanation: 'Monitoring, gevoelige gegevens en omvangrijke koppelingen zijn klassieke risicosignalen.'
+      },
+      {
+        prompt: 'Wat is de meest professionele reactie van een DPOér als een teamleider zegt: “We moeten snel live, privacy doen we later wel” ?',
+        options: ['Akkoord gaan zolang er goede bedoelingen zijn', 'Uitleggen dat privacy vooraf moet worden meegewogen en eerst de risico’s, doelen en noodzakelijke maatregelen in kaart laten brengen', 'Alleen vragen of de leverancier bekend is', 'Het project volledig stopzetten zonder gesprek'],
+        correct: 1,
+        explanation: 'De juiste reactie is niet blind blokkeren, maar wel vooraf toetsen en de goede volgorde bewaken.'
+      },
+      {
+        prompt: 'Welke uitspraak over rechten van betrokkenen is het meest juist?',
+        options: ['Een verzoek tot inzage mag je negeren als het veel werk is', 'Betrokkenen hebben onder voorwaarden rechten zoals inzage, rectificatie en in sommige gevallen verwijdering', 'Alleen meerderjarige leerlingen hebben privacyrechten', 'Rechten van betrokkenen gelden niet voor scholen'],
+        correct: 1,
+        explanation: 'Rechten van betrokkenen gelden ook in het onderwijs, binnen de wettelijke kaders.'
+      },
+      {
+        prompt: 'Een docent bewaart leerlinggegevens op een privé-USB-stick om thuis te kunnen werken. Welke beoordeling is het meest passend?',
+        options: ['Dit is acceptabel zolang de docent de stick niet kwijtraakt', 'Dit is alleen een probleem als er medische informatie op staat', 'Dit is risicovol omdat beveiliging, toegang, verlies en beheer onvoldoende zijn geborgd', 'Dit mag altijd als de docent toestemming heeft van de leerling'],
+        correct: 2,
+        explanation: 'Privé-opslagmiddelen vergroten risico’s op verlies, onbevoegde toegang en gebrek aan beheersmaatregelen.'
+      },
+      {
+        prompt: 'Welke vraag hoort het sterkst thuis bij de beoordeling van een leverancier?',
+        options: ['Hoe ziet het dashboard eruit?', 'Welke persoonsgegevens worden verwerkt, waar worden die opgeslagen, welke subverwerkers zijn betrokken en hoe wordt beveiliging aantoonbaar geregeld?', 'Kunnen we korting krijgen bij meer afname?', 'Is de helpdesk ook in de vakantie open?'],
+        correct: 1,
+        explanation: 'Een goede leveranciersbeoordeling kijkt naar gegevensstromen, opslag, subverwerkers en beveiliging.'
+      },
+      {
+        prompt: 'Wat is het beste argument om collega’s actief aan te spreken op openstaande schermen en rondslingerende dossiers?',
+        options: ['Omdat het onprofessioneel oogt voor bezoekers', 'Omdat dit direct raakt aan vertrouwelijkheid en het risico op onbevoegde inzage vergroot', 'Omdat de Arbowet dat altijd verplicht', 'Omdat de school dan sneller kan printen'],
+        correct: 1,
+        explanation: 'Open schermen en dossiers raken direct aan vertrouwelijkheid en kans op onbevoegde inzage.'
+      },
+      {
+        prompt: 'Welke situatie laat het duidelijkst zien dat “toestemming” geen vanzelfsprekende standaardoplossing is?',
+        options: ['Een school wil afwezigheid registreren op basis van wettelijke taken', 'Een school vraagt toestemming voor een vrijwillige nieuwsbrief aan externe relaties', 'Een medewerker wil een lunch bestellen', 'Een conciërge reserveert een lokaal'],
+        correct: 0,
+        explanation: 'Bij wettelijke taken hoort doorgaans geen beroep op toestemming als primaire grondslag.'
+      },
+      {
+        prompt: 'Wat is het sterkste inhoudelijke verschil tussen de FG en een DPOér binnen de school?',
+        options: ['Er is geen verschil; het zijn synoniemen', 'De FG heeft een formele onafhankelijke rol op toezicht en adviesniveau, terwijl de DPOér lokaal ondersteunt, signaleert en uitvoeringsvragen helpt structureren', 'De DPOér beslist over meldingen en de FG niet', 'De FG beheert alle accounts en rechten'],
+        correct: 1,
+        explanation: 'De FG heeft een formele en onafhankelijke positie; de DPOér opereert meer decentraal en ondersteunend.'
+      },
+      {
+        prompt: 'Welke afweging hoort het meest bij proportionaliteit?',
+        options: ['Of de verwerking technisch hip genoeg is', 'Of hetzelfde doel ook kan worden bereikt met minder of minder gevoelige persoonsgegevens', 'Of de leverancier een grote naam heeft', 'Of de verwerking door meerdere afdelingen tegelijk wordt gebruikt'],
+        correct: 1,
+        explanation: 'Proportionaliteit vraagt of de inbreuk in verhouding staat tot het doel.'
+      },
+      {
+        prompt: 'Waarom is het onjuist om te zeggen: “Als de leverancier zegt dat het veilig is, dan is het geregeld” ?',
+        options: ['Omdat de school als verwerkingsverantwoordelijke zelf verantwoordelijk blijft voor een zorgvuldige beoordeling en passende afspraken', 'Omdat leveranciers nooit iets van beveiliging weten', 'Omdat alleen de gemeente dit mag beoordelen', 'Omdat mondelinge toezeggingen altijd verboden zijn'],
+        correct: 0,
+        explanation: 'De verantwoordelijkheid kan niet simpelweg worden afgeschoven op de leverancier.'
+      },
+      {
+        prompt: 'Een collega deelt een Excelbestand met leerlinginformatie via een openbaar deel-linkje. Welke beoordeling is het meest juist?',
+        options: ['Dit is alleen onhandig, maar geen privacyrisico', 'Dit kan leiden tot onbevoegde toegang en moet direct worden beoordeeld als mogelijk datalek of ernstig beveiligingsincident', 'Dit is prima zolang het bestand maar tijdelijk online staat', 'Dit mag als de bestandsnaam neutraal klinkt'],
+        correct: 1,
+        explanation: 'Een openbare link kan onbevoegde toegang geven en vraagt directe beoordeling en mogelijk melding.'
+      },
+      {
+        prompt: 'Wat is de beste reden om privacyvragen vroeg in een project op tafel te krijgen?',
+        options: ['Omdat de DPOér dan minder vragen krijgt', 'Omdat je dan communicatie naar ouders kunt overslaan', 'Omdat risico’s, maatregelen, verantwoordelijkheden en alternatieven dan nog werkelijk stuurbaar zijn', 'Omdat een projectplan anders nooit afkomt'],
+        correct: 2,
+        explanation: 'Vroeg toetsen maakt bijsturen mogelijk voordat processen en systemen vastliggen.'
+      }
+    ];
+
+    const caseQuestions = [
+      {
+        prompt: 'Casus 1: Een school wil een AI-tool inzetten die leerlinggesprekken analyseert op welzijnssignalen en automatisch risicocategorieën toekent. Wat is als DPOér de beste eerste reactie?',
+        options: ['Direct akkoord geven als de leverancier zegt dat de tool veilig is', 'Eerst laten onderzoeken welk doel de school heeft, welke gegevens worden gebruikt, of profilering plaatsvindt, welke risico’s ontstaan en of een DPIA nodig is', 'Alleen vragen of de tool gratis getest mag worden', 'De analyse overlaten aan één docent zonder verdere afspraken'],
+        correct: 1,
+        explanation: 'Bij gevoelige signalering en mogelijke profilering moet eerst een grondige beoordeling plaatsvinden, inclusief risicoanalyse.'
+      },
+      {
+        prompt: 'Casus 2: Een docent verstuurt per ongeluk een groepsmail aan ouders waarbij alle mailadressen zichtbaar zijn. Daarna vraagt hij of hij het gewoon kan laten rusten omdat “het maar adressen zijn”. Wat is het beste oordeel?',
+        options: ['Geen probleem, mailadressen zijn geen persoonsgegevens', 'Alleen melden als een ouder kwaad reageert', 'Beoordelen als mogelijk datalek, schade beperken en de interne meldroute volgen via AFAS, tegel “lek melden”', 'Eerst wachten tot de volgende teamvergadering'],
+        correct: 2,
+        explanation: 'Zichtbaar gedeelde mailadressen zijn persoonsgegevens; dit vraagt directe beoordeling en interne melding.'
+      },
+      {
+        prompt: 'Casus 3: HR wil gespreksverslagen met verzuim- en gezondheidsinformatie opslaan in een nieuw cloudplatform buiten de bestaande werkomgeving. Welke benadering past het best?',
+        options: ['Alleen kijken of de interface prettig werkt', 'Eerst toetsen welke bijzondere persoonsgegevens worden verwerkt, welke grondslag geldt, waar de data staat, wie toegang krijgt en welke contractuele en beveiligingsmaatregelen nodig zijn', 'Toestemming van medewerkers vragen en daarna direct live', 'Het platform alleen mondeling bespreken zonder documentatie'],
+        correct: 1,
+        explanation: 'Bij HR- en gezondheidsinformatie moet de beoordeling juridisch, organisatorisch en technisch scherp zijn.'
+      },
+      {
+        prompt: 'Casus 4: Een stage-app koppelt schoolgegevens, aanwezigheid, locatiegegevens, feedback van het stagebedrijf en meldingen over gedrag. De leverancier noemt dit “standaard in het onderwijs”. Wat is het beste advies?',
+        options: ['Accepteren, want standaard betekent automatisch toegestaan', 'Alleen controleren of andere scholen dit ook gebruiken', 'Gericht in kaart brengen welke gegevens per doel noodzakelijk zijn, welke rollen partijen hebben, welke risico’s ontstaan en of minder ingrijpende alternatieven mogelijk zijn', 'De app alleen laten gebruiken door één klas zodat AVG niet geldt'],
+        correct: 2,
+        explanation: 'Het feit dat iets vaak voorkomt, vervangt geen eigen toets op noodzaak, rollen, risico’s en proportionaliteit.'
+      },
+      {
+        prompt: 'Casus 5: In een teamkamer hangt een geprint overzicht met namen van leerlingen, ondersteuningsbehoeften en incidentnotities. Iedereen loopt daar langs, inclusief bezoekers. Wat is als DPOér de sterkste reactie?',
+        options: ['Niets doen; intern gebruik is altijd toegestaan', 'Alleen vragen of het overzicht netter kan worden vormgegeven', 'Direct laten verwijderen of afschermen, het gesprek voeren over noodzaak en zichtbaarheid, en awareness koppelen aan vertrouwelijkheid en minimale verspreiding', 'Een foto maken als bewijs en die in de teamapp delen'],
+        correct: 2,
+        explanation: 'Deze situatie raakt direct aan vertrouwelijkheid, noodzaak en onbevoegde inzage in gevoelige informatie.'
+      }
+    ];
+
+
+    function rebalanceAnswerPositions(questionList) {
+      const targetPattern = [0, 3, 1, 2];
+      questionList.forEach((q, index) => {
+        const target = targetPattern[index % targetPattern.length];
+        if (!Array.isArray(q.options) || typeof q.correct !== 'number') return;
+        const current = q.correct;
+        if (current === target) return;
+        const correctOption = q.options[current];
+        const remaining = q.options.filter((_, i) => i !== current);
+        const rebuilt = [];
+        let r = 0;
+        for (let i = 0; i < q.options.length; i++) {
+          if (i === target) {
+            rebuilt.push(correctOption);
+          } else {
+            rebuilt.push(remaining[r++]);
+          }
+        }
+        q.options = rebuilt;
+        q.correct = target;
+      });
+    }
+
+    rebalanceAnswerPositions(quizQuestions);
+    rebalanceAnswerPositions(caseQuestions);
+
+    const state = {
+      sectionIndex: 0,
+      completedTheory: {},
+      quizAnswers: Array(quizQuestions.length).fill(null),
+      caseAnswers: Array(caseQuestions.length).fill(null),
+      submitted: false
+    };
+
+    const screen = document.getElementById('screen');
+    const navList = document.getElementById('navList');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function userReady() {
+      const name = document.getElementById('userName')?.value.trim() || '';
+      const school = document.getElementById('schoolName')?.value.trim() || '';
+      return Boolean(name && school);
+    }
+
+    function completedCount() {
+      const theoryDone = Object.keys(state.completedTheory).length;
+      const examDone = state.submitted ? 1 : 0;
+      return theoryDone + examDone;
+    }
+
+    function updateProgress() {
+      const done = completedCount();
+      const total = sections.length;
+      progressText.textContent = `${done} van ${total} onderdelen afgerond`;
+      progressBar.style.width = `${(done / total) * 100}%`;
+    }
+
+    function buildNav() {
+      navList.innerHTML = '';
+      sections.forEach((section, index) => {
+        const button = document.createElement('button');
+        button.className = 'nav-btn';
+        if (index === state.sectionIndex) button.classList.add('active');
+
+        const unlocked = index === 0 || state.completedTheory[sections[index - 1]?.id] || index <= state.sectionIndex || (section.type === 'exam' && allTheoryCompleted());
+        if (!unlocked) button.classList.add('locked');
+
+        let label = section.title;
+        if (section.type === 'theory' && state.completedTheory[section.id]) label += ' ✓';
+        if (section.type === 'exam' && state.submitted) label += ' ✓';
+        button.textContent = label;
+        button.onclick = () => {
+          if (!unlocked) return;
+          state.sectionIndex = index;
+          render();
+        };
+        navList.appendChild(button);
+      });
+      updateProgress();
+    }
+
+    function allTheoryCompleted() {
+      return sections.filter(s => s.type === 'theory').every(s => state.completedTheory[s.id]);
+    }
+
+    function renderTheory(section) {
+      const chosen = state.completedTheory[section.id]?.answer;
+      const done = Boolean(state.completedTheory[section.id]);
+      screen.innerHTML = `
+        ${section.html}
+        <div class="theory-check">
+          <h3>Controlevraag</h3>
+          <p><strong>${escapeHtml(section.question.prompt)}</strong></p>
+          ${section.question.options.map((opt, i) => `
+            <label class="option">
+              <input type="radio" name="theoryAnswer" value="${i}" ${chosen === i ? 'checked' : ''} ${done ? 'disabled' : ''}>
+              ${String.fromCharCode(65 + i)}. ${escapeHtml(opt)}
+            </label>
+          `).join('')}
+          <div class="cta-row">
+            ${done
+              ? `<button class="secondary" onclick="goNext()">Verder</button>
+                 <span class="small" style="align-self:center;">Onderdeel afgerond.</span>`
+              : `<button class="primary" onclick="checkTheory('${section.id}')">Opslaan en verder</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExam() {
+      const canStart = allTheoryCompleted();
+      if (!canStart) {
+        screen.innerHTML = `
+          <h2>Toets en casussen</h2>
+          <p>Rond eerst alle theorieonderdelen af. Daarna gaat de toets open.</p>
+        `;
+        return;
+      }
+
+      const results = state.submitted ? calculateResults() : null;
+
+      screen.innerHTML = `
+        <h2>Toets en casussen</h2>
+        <p>Beantwoord eerst 20 toetsvragen en daarna 5 casussen. Je hebt minimaal 80% nodig. Dat betekent <strong>20 van de 25 punten</strong>.</p>
+
+        <div class="alert">
+          <strong>Let op:</strong> vul bovenin eerst je naam en school in. Zonder naam en school kun je geen certificaat downloaden.
+        </div>
+
+        <h3>Toetsvragen</h3>
+        ${quizQuestions.map((q, qi) => `
+          <div class="question-card">
+            <p><strong>Vraag ${qi + 1}.</strong> ${escapeHtml(q.prompt)}</p>
+            ${q.options.map((opt, oi) => `
+              <label class="option">
+                <input type="radio" name="quiz_${qi}" value="${oi}" ${state.quizAnswers[qi] === oi ? 'checked' : ''} ${state.submitted ? 'disabled' : ''} onchange="setQuizAnswer(${qi}, ${oi})">
+                ${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}
+              </label>
+            `).join('')}
+            ${state.submitted ? `<p class="small ${state.quizAnswers[qi] === q.correct ? 'right' : 'wrong'}">${state.quizAnswers[qi] === q.correct ? 'Goed.' : 'Niet goed.'} ${escapeHtml(q.explanation)}</p>` : ''}
+          </div>
+        `).join('')}
+
+        <h3 style="margin-top:24px;">Casussen</h3>
+        ${caseQuestions.map((q, qi) => `
+          <div class="case-card">
+            <p><strong>Casus ${qi + 1}.</strong> ${escapeHtml(q.prompt)}</p>
+            ${q.options.map((opt, oi) => `
+              <label class="option">
+                <input type="radio" name="case_${qi}" value="${oi}" ${state.caseAnswers[qi] === oi ? 'checked' : ''} ${state.submitted ? 'disabled' : ''} onchange="setCaseAnswer(${qi}, ${oi})">
+                ${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}
+              </label>
+            `).join('')}
+            ${state.submitted ? `<p class="small ${state.caseAnswers[qi] === q.correct ? 'right' : 'wrong'}">${state.caseAnswers[qi] === q.correct ? 'Goed.' : 'Niet goed.'} ${escapeHtml(q.explanation)}</p>` : ''}
+          </div>
+        `).join('')}
+
+        <div class="cta-row">
+          ${state.submitted
+            ? `<button class="secondary" onclick="resetExam()">Opnieuw maken</button>
+               <button class="primary" onclick="downloadResultPdf()">Download uitslag als PDF</button>
+               <button class="primary" onclick="downloadCertificatePdf()" ${results && results.passed ? '' : 'disabled'}>Download certificaat als PDF</button>`
+            : `<button class="primary" onclick="submitExam()">Beoordelen</button>`}
+        </div>
+
+        ${state.submitted ? renderResultsHtml(results) : ''}
+      `;
+    }
+
+    function renderResultsHtml(results) {
+      const name = escapeHtml(document.getElementById('userName').value.trim() || 'Naam ontbreekt');
+      const school = escapeHtml(document.getElementById('schoolName').value.trim() || 'School ontbreekt');
+      return `
+        <div class="result-card">
+          <h3>Uitslag</h3>
+          <div class="score-big">${results.totalScore}/25</div>
+          <p><span class="badge ${results.passed ? 'ok' : 'bad'}">${results.passed ? 'Certificaat behaald' : 'Nog niet behaald'}</span></p>
+          <div class="mini-grid">
+            <div>
+              <p><strong>Naam:</strong> ${name}</p>
+              <p><strong>School:</strong> ${school}</p>
+            </div>
+            <div>
+              <p><strong>Toetsscore:</strong> ${results.quizScore}/20</p>
+              <p><strong>Casusscore:</strong> ${results.caseScore}/5</p>
+              <p><strong>Percentage:</strong> ${results.percentage}%</p>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <p><strong>Beoordeling:</strong> ${results.passed ? 'Voldoende. Je voldoet aan de norm van 80% of hoger.' : 'Nog onvoldoende. Maak de toets opnieuw en probeer minimaal 20 punten te halen.'}</p>
+
+          <div class="certificate-preview">
+            <div class="small" style="font-weight:700; color:#a85508;">QUADRAAM DPO CERTIFICAAT</div>
+            <h3>Certificaat Beginnende DPOér</h3>
+            <p>Hiermee verklaren wij dat:</p>
+            <div class="cert-line"><strong>${name}</strong></div>
+            <div class="cert-line">van <strong>${school}</strong></div>
+            <div class="cert-line">de Quadraam DPO Start App heeft afgerond met een score van <strong>${results.totalScore}/25</strong> (${results.percentage}%).</div>
+            <div class="cert-line"><strong>Beoordeling:</strong> ${results.passed ? 'Behaald' : 'Niet behaald'}</div>
+            <div class="footnote">Datum: ${new Date().toLocaleDateString('nl-NL')} · Alleen voor intern gebruik binnen Quadraam</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function calculateResults() {
+      const quizScore = quizQuestions.reduce((sum, q, i) => sum + (state.quizAnswers[i] === q.correct ? 1 : 0), 0);
+      const caseScore = caseQuestions.reduce((sum, q, i) => sum + (state.caseAnswers[i] === q.correct ? 1 : 0), 0);
+      const totalScore = quizScore + caseScore;
+      const percentage = Math.round((totalScore / 25) * 100);
+      const passed = totalScore >= 20;
+      return { quizScore, caseScore, totalScore, percentage, passed };
+    }
+
+    window.setQuizAnswer = (index, value) => { state.quizAnswers[index] = value; };
+    window.setCaseAnswer = (index, value) => { state.caseAnswers[index] = value; };
+
+    window.checkTheory = (id) => {
+      const selected = document.querySelector('input[name="theoryAnswer"]:checked');
+      if (!selected) {
+        alert('Kies eerst een antwoord.');
+        return;
+      }
+      const section = sections.find(s => s.id === id);
+      const answer = Number(selected.value);
+      if (answer !== section.question.correct) {
+        alert('Dit antwoord is niet goed. Lees het onderdeel nog een keer en kies opnieuw.');
+        return;
+      }
+      state.completedTheory[id] = { answer };
+      const currentIndex = sections.findIndex(s => s.id === id);
+      state.sectionIndex = Math.min(currentIndex + 1, sections.length - 1);
+      render();
+    };
+
+    window.goNext = () => {
+      state.sectionIndex = Math.min(state.sectionIndex + 1, sections.length - 1);
+      render();
+    };
+
+    window.submitExam = () => {
+      const unansweredQuiz = state.quizAnswers.some(v => v === null);
+      const unansweredCase = state.caseAnswers.some(v => v === null);
+      if (unansweredQuiz || unansweredCase) {
+        alert('Beantwoord eerst alle 20 toetsvragen en 5 casussen.');
+        return;
+      }
+      state.submitted = true;
+      render();
+    };
+
+    window.resetExam = () => {
+      state.quizAnswers = Array(quizQuestions.length).fill(null);
+      state.caseAnswers = Array(caseQuestions.length).fill(null);
+      state.submitted = false;
+      render();
+    };
+
+    function getUserDataOrWarn() {
+      const name = document.getElementById('userName').value.trim();
+      const school = document.getElementById('schoolName').value.trim();
+      if (!name || !school) {
+        alert('Vul eerst je naam en school in.');
+        return null;
+      }
+      if (!state.submitted) {
+        alert('Beoordeel eerst de toets.');
+        return null;
+      }
+      return { name, school, results: calculateResults() };
+    }
+
+    window.downloadResultPdf = () => {
+      const data = getUserDataOrWarn();
+      if (!data) return;
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      let y = 20;
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(20);
+      pdf.text('Quadraam DPO Start App - Uitslag', 20, y);
+      y += 12;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(12);
+      pdf.text(`Naam: ${data.name}`, 20, y); y += 8;
+      pdf.text(`School: ${data.school}`, 20, y); y += 8;
+      pdf.text(`Datum: ${new Date().toLocaleDateString('nl-NL')}`, 20, y); y += 12;
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(`Toetsscore: ${data.results.quizScore}/20`, 20, y); y += 8;
+      pdf.text(`Casusscore: ${data.results.caseScore}/5`, 20, y); y += 8;
+      pdf.text(`Totaalscore: ${data.results.totalScore}/25`, 20, y); y += 8;
+      pdf.text(`Percentage: ${data.results.percentage}%`, 20, y); y += 8;
+      pdf.text(`Beoordeling: ${data.results.passed ? 'Behaald' : 'Niet behaald'}`, 20, y); y += 14;
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('Deze uitslag hoort bij de interne Quadraam DPO Start App.', 20, y);
+      pdf.save(`quadraam-dpo-uitslag-${safeFileName(data.name)}.pdf`);
+    };
+
+    window.downloadCertificatePdf = () => {
+      const data = getUserDataOrWarn();
+      if (!data) return;
+      if (!data.results.passed) {
+        alert('Een certificaat is alleen beschikbaar bij 80% of hoger.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape' });
+      pdf.setDrawColor(245, 130, 32);
+      pdf.setLineWidth(2);
+      pdf.rect(10, 10, 277, 190);
+      pdf.setLineWidth(0.8);
+      pdf.rect(16, 16, 265, 178);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(16);
+      pdf.text('QUADRAAM', 148.5, 28, { align: 'center' });
+      pdf.setFontSize(28);
+      pdf.text('Certificaat Beginnende DPOér', 148.5, 50, { align: 'center' });
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(15);
+      pdf.text('Hiermee verklaren wij dat', 148.5, 70, { align: 'center' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(24);
+      pdf.text(data.name, 148.5, 90, { align: 'center' });
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(16);
+      pdf.text(`van ${data.school}`, 148.5, 105, { align: 'center' });
+      pdf.text('de Quadraam DPO Start App met goed resultaat heeft afgerond.', 148.5, 122, { align: 'center' });
+      pdf.text(`Score: ${data.results.totalScore}/25 (${data.results.percentage}%)`, 148.5, 137, { align: 'center' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('Beoordeling: BEHAALD', 148.5, 152, { align: 'center' });
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(11);
+      pdf.text(`Datum: ${new Date().toLocaleDateString('nl-NL')}  |  Alleen voor intern gebruik binnen Quadraam`, 148.5, 176, { align: 'center' });
+      pdf.save(`quadraam-dpo-certificaat-${safeFileName(data.name)}.pdf`);
+    };
+
+    function safeFileName(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function render() {
+      buildNav();
+      const section = sections[state.sectionIndex];
+      if (section.type === 'theory') renderTheory(section);
+      if (section.type === 'exam') renderExam();
+    }
+
+    document.getElementById('userName').addEventListener('input', render);
+    document.getElementById('schoolName').addEventListener('input', render);
+
+    render();
+  </script>
+</body>
+</html>
